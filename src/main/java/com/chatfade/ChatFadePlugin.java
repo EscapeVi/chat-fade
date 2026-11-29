@@ -162,6 +162,9 @@ public class ChatFadePlugin extends Plugin implements KeyListener
 	private ChatFadeConfig config;
 
 	@Inject
+	private ConfigManager configManager;
+
+	@Inject
 	private OverlayManager overlayManager;
 
 	@Inject
@@ -1315,12 +1318,25 @@ public class ChatFadePlugin extends Plugin implements KeyListener
 	/** Whether repeats of this message type should fold into one line with a counter. */
 	private boolean shouldCollapse(ChatMessageType type)
 	{
+		return shouldCollapse(type, config.collapseGameMessages(), config.collapsePlayerMessages(),
+			config.respectChatFilter(), isChatFilterGameChatCollapsed());
+	}
+
+	static boolean shouldCollapse(ChatMessageType type, boolean collapseGameMessages,
+		boolean collapsePlayerMessages, boolean respectChatFilter, boolean chatFilterCollapseGameChat)
+	{
 		if (type == ChatMessageType.PUBLICCHAT || type == ChatMessageType.MODCHAT)
 		{
-			return config.collapsePlayerMessages();
+			return collapsePlayerMessages;
 		}
 
-		return COLLAPSIBLE_GAME_CHAT.contains(type) && config.collapseGameMessages();
+		return COLLAPSIBLE_GAME_CHAT.contains(type)
+			&& (collapseGameMessages || (respectChatFilter && chatFilterCollapseGameChat));
+	}
+
+	private boolean isChatFilterGameChatCollapsed()
+	{
+		return Boolean.parseBoolean(configManager.getConfiguration("chatfilter", "collapseGameChat"));
 	}
 
 	/**
