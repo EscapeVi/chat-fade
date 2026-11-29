@@ -25,7 +25,7 @@ A RuneLite plugin that displays chat messages as floating, fading text above the
 - **Collection log highlighting** — clan collection log broadcasts colour the item name
 - **PM direction** — private messages are prefixed `From`/`To` so incoming and outgoing are distinguishable
 - **In-game colour preservation** — messages keep the colours the game gave them, including the older `@name@` palette syntax
-- **Chat Filter integration** — messages the Chat Filter plugin blocks or censors are blocked or censored here too
+- **Chat Filter integration** — messages the Chat Filter plugin blocks or censors are blocked or censored here too; when Respect Chat Filter Plugin is on, the overlay also honors Chat Filter's **Collapse game chat** setting
 - **Per-message ignore lists** — hide messages by text fragment or regular expression, independently of any other plugin
 - **Built-in message filter** — word, regex and player-name filtering with censor or remove modes, equivalent to the Chat Filter plugin but applied at ingest so it does not depend on that plugin reporting anything. Censors overhead text too, so a filtered word is not left readable above the player's head
 - **Duplicate collapsing** — a repeated message shows once with a `(3)` counter instead of stacking up, moving to the newest position and restarting its fade, counted internally rather than read from another plugin
@@ -68,7 +68,7 @@ A RuneLite plugin that displays chat messages as floating, fading text above the
 | Ignored Messages | Comma-separated text fragments to hide | — |
 | Ignored Regex | One regular expression per line to hide | — |
 | Color Typing By Channel | Colour the typing line for its destination channel | On |
-| Collapse Duplicate Game Messages | Fold repeated game messages into one line with a counter | Off |
+| Collapse Duplicate Game Messages | Enable game-message collapsing in the overlay; when off, honor Chat Filter's Collapse game chat setting if its integration is on | Off |
 | Collapse Duplicate Player Messages | Fold a player repeating themselves into one line | Off |
 | Hide During Dialogue | Hide the overlay while something is using the chat area | Off |
 | Only Show Matching | Hide every message that does not match the watch list | Off |
