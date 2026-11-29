@@ -6,8 +6,10 @@ import java.util.List;
 import net.runelite.api.ChatMessageType;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
 
 /**
  * Collapse matching is pure given the message list, so it is tested directly.
@@ -19,6 +21,15 @@ public class CollapseDuplicatesTest
 {
 	private static final long LIFETIME = 10_000L;
 	private static final long NOW = 1_000_000L;
+	private static final ChatMessageType[] COLLAPSIBLE_GAME_TYPES = {
+		ChatMessageType.ENGINE,
+		ChatMessageType.GAMEMESSAGE,
+		ChatMessageType.ITEM_EXAMINE,
+		ChatMessageType.NPC_EXAMINE,
+		ChatMessageType.OBJECT_EXAMINE,
+		ChatMessageType.SPAM,
+		ChatMessageType.NPC_SAY
+	};
 
 	private static FadingMessage msg(String sender, String text, ChatMessageType type, long age)
 	{
@@ -230,5 +241,46 @@ public class CollapseDuplicatesTest
 			.build();
 
 		assertSame(censored, find(listOf(censored), "***", "Bob", ChatMessageType.PUBLICCHAT));
+	}
+
+	@Test
+	public void chatFilterGameCollapseEnablesEveryCollapsibleGameType()
+	{
+		for (ChatMessageType type : COLLAPSIBLE_GAME_TYPES)
+		{
+			assertTrue(type.toString(), ChatFadePlugin.shouldCollapse(type, false, false, true, true));
+		}
+	}
+
+	@Test
+	public void gameMessagesStayDistinctWhenBothCollapseSettingsAreOff()
+	{
+		for (ChatMessageType type : COLLAPSIBLE_GAME_TYPES)
+		{
+			assertFalse(type.toString(), ChatFadePlugin.shouldCollapse(type, false, false, true, false));
+		}
+	}
+
+	@Test
+	public void localGameCollapseWorksWithoutChatFilterRespect()
+	{
+		assertTrue(ChatFadePlugin.shouldCollapse(ChatMessageType.GAMEMESSAGE, true, false, false, false));
+	}
+
+	@Test
+	public void respectChatFilterGatesOnlyItsForeignGameCollapseSetting()
+	{
+		assertFalse(ChatFadePlugin.shouldCollapse(ChatMessageType.GAMEMESSAGE, false, false, false, true));
+		assertTrue(ChatFadePlugin.shouldCollapse(ChatMessageType.GAMEMESSAGE, false, false, true, true));
+	}
+
+	@Test
+	public void foreignGameCollapseDoesNotEnablePlayerOrOtherChatTypes()
+	{
+		assertFalse(ChatFadePlugin.shouldCollapse(ChatMessageType.PUBLICCHAT, false, false, true, true));
+		assertFalse(ChatFadePlugin.shouldCollapse(ChatMessageType.MODCHAT, false, false, true, true));
+		assertFalse(ChatFadePlugin.shouldCollapse(ChatMessageType.PRIVATECHAT, false, false, true, true));
+		assertFalse(ChatFadePlugin.shouldCollapse(ChatMessageType.CLAN_CHAT, false, false, true, true));
+		assertFalse(ChatFadePlugin.shouldCollapse(ChatMessageType.TRADE, false, false, true, true));
 	}
 }

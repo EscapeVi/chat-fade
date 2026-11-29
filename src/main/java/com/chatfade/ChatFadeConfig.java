@@ -515,7 +515,7 @@ public interface ChatFadeConfig extends Config
 	@ConfigItem(
 		keyName = "respectChatFilter",
 		name = "Respect Chat Filter Plugin",
-		description = "Hide messages from the overlay that were blocked by RuneLite's Chat Filter plugin. "
+		description = "Hide messages blocked by RuneLite's Chat Filter plugin and honor its \"Collapse game chat\" setting. "
 			+ "This relies on that plugin reporting a block while the chatbox is being redrawn, which "
 			+ "does not always happen when the chatbox is collapsed — use the Message Filter section "
 			+ "below for filtering that does not depend on it.",
@@ -583,8 +583,8 @@ public interface ChatFadeConfig extends Config
 	@ConfigItem(
 		keyName = "collapseGameMessages",
 		name = "Collapse Duplicate Game Messages",
-		description = "Show a repeated game message once with a \"(3)\" counter instead of a new "
-			+ "line each time it fires",
+		description = "Enable repeated game messages to collapse in this overlay independently of Chat Filter's "
+			+ "\"Collapse game chat\" setting; when off, that setting is honored if Respect Chat Filter Plugin is on",
 		position = 38,
 		section = behaviorSection
 	)
